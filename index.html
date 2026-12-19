@@ -16,7 +16,6 @@
     <script>try{var _t=localStorage.getItem("malicex_theme");if(_t==="green"||_t==="blood"||_t==="void"||_t==="dust")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
     <link rel="stylesheet" href="style.css?v=1.0rc1">
     <link rel="stylesheet" href="tailwind.css?v=1.0rc1">
-    <meta name="theme-color" content="#090a0f">
 </head>
 <body class="flex flex-col items-center justify-between p-4 screen-flicker">
 
@@ -425,7 +424,7 @@
                 <button class="btn-retro btn-danger" onclick="hitBlackjack()">HIT</button>
                 <button class="btn-retro" onclick="standBlackjack()">STAND</button>
             </div>
-            <button id="bj-btn-back" class="btn-retro hidden w-64 mt-8" onclick="resetBlackjackBet()">MAIN LAGI</button>
+            <button id="bj-btn-back" class="btn-retro hidden w-64 mt-8" onclick="resetBlackjackBet()">PLAY AGAIN</button>
         </div>
     </div>
 
@@ -451,7 +450,7 @@
 
     <!-- ========== CUPS ========== -->
     <div id="cups-screen" class="main-menu hidden bg-black z-[900]">
-        <h1 class="text-5xl text-orange-600 mb-2 glitch" data-text="TEBAK TENGKORAK" id="cup-title">SKULL GUESS</h1>
+        <h1 class="text-5xl text-orange-600 mb-2 glitch" data-text="SKULL GUESS" id="cup-title">SKULL GUESS</h1>
         <div class="text-xl text-gray-500 mb-8" id="cup-subtitle">FIND THE EYE (<i class="px px-eye"></i>)</div>
         <div id="cup-bet-ui" class="mb-8 flex gap-4">
             <button class="btn-retro w-32 border-gray-700 text-gray-500" onclick="setCupBet(50)">$50</button>

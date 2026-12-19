@@ -22,7 +22,8 @@ function flushSfxBus() {
     AudioBus.sfx = ng;
     applyAudioLevels();
     old.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
-    setTimeout(() => { try { old.disconnect(); } catch (e) {} }, 400);
+    const sched = (typeof RunTimers !== 'undefined' && RunTimers.rawTimeout) ? RunTimers.rawTimeout : setTimeout;
+    sched(() => { try { old.disconnect(); } catch (e) {} }, 400);
 }
 
 function fullCleanup() {
@@ -36,6 +37,8 @@ function fullCleanup() {
     const gp = document.getElementById('gun-ui-panel'); if (gp) gp.classList.remove('shake-hard');
     if (typeof isInsane !== 'undefined' && isInsane && sanity > SANITY.FRACTURED) recoverSanity();
     const hb = document.getElementById('heartbeat-overlay'); if (hb) hb.classList.remove('heartbeat-active');
+    const sh = document.getElementById('sanity-hud'); if (sh) sh.classList.add('hidden');
+    const eh = document.getElementById('endless-hud'); if (eh) eh.classList.add('hidden');
     itemSel = { i: -1, key: '' };
     hideItemTip();
     pendingPact = null;
@@ -245,4 +248,25 @@ renderLobby = function() { const r = _foldRenderLobby.apply(this, arguments); ap
 setTimeout(applyFolds, 0);
 
 // body state for CSS (the floating sound button hides itself in the lobby and the house on small screens)
-setInterval(() => { try { document.body.classList.toggle('menu-on', typeof activeGame !== 'undefined' && activeGame === 'MENU'); } catch (e) {} }, 300);
+let _lastMenuOn = null;
+setInterval(() => {
+    if (document.hidden) return;
+    try {
+        const on = typeof activeGame !== 'undefined' && activeGame === 'MENU';
+        if (on !== _lastMenuOn) { _lastMenuOn = on; document.body.classList.toggle('menu-on', on); }
+    } catch (e) {}
+}, 300);
+
+// pseudo-fullscreen height sync for iPad/iOS/mobile Safari toolbars & soft keyboards
+let _lastAppH = 0;
+function syncViewportHeight() {
+    const h = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight || 0);
+    if (h > 0 && h !== _lastAppH) {
+        _lastAppH = h;
+        document.documentElement.style.setProperty('--app-h', h + 'px');
+    }
+}
+syncViewportHeight();
+window.addEventListener('resize', syncViewportHeight, { passive: true });
+window.addEventListener('orientationchange', () => { setTimeout(syncViewportHeight, 120); }, { passive: true });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportHeight, { passive: true });

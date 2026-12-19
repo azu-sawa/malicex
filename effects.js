@@ -2,6 +2,8 @@
 
 // ---------- HORROR / MEMORY ----------
 function randomHorrorEvent() {
+    if (document.hidden || (typeof settings !== 'undefined' && settings.lowfx)) return;
+    if (typeof activeGame !== 'undefined' && activeGame === 'HOUSE') return;
     if (Math.random() < 0.28) {
         const sub = document.getElementById('subliminal');
         if (!sub) return;
@@ -51,11 +53,14 @@ function showDisturbingOverlay(text) {
 
 // ---------- GLITCH EFFECTS ----------
 function randomMenuGlitch() {
-    if (activeGame !== 'MENU') return;
+    if (document.hidden || activeGame !== 'MENU') return;
+    if (typeof settings !== 'undefined' && settings.lowfx) return;
     if (Math.random() > 0.4) return;
     const buttons = document.querySelectorAll('#main-menu .btn-retro');
     if (buttons.length === 0) return;
     const target = buttons[Math.floor(Math.random() * buttons.length)];
+    if (!target || target.dataset.glitching === '1') return;
+    target.dataset.glitching = '1';
     target.classList.add('menu-item-glitch');
     const originalText = target.innerHTML;
     if (Math.random() < 0.2) {
@@ -69,18 +74,25 @@ function randomMenuGlitch() {
         target.innerHTML = originalText;
         target.style.borderColor = "";
         target.style.color = "";
+        delete target.dataset.glitching;
     }, 200);
 }
 
+let _screenGlitching = false;
 function randomScreenGlitch() {
+    if (document.hidden || _screenGlitching) return;
+    if (typeof settings !== 'undefined' && settings.lowfx) return;
+    if (typeof activeGame !== 'undefined' && activeGame === 'HOUSE') return;
     if (Math.random() < 0.7) return;
+    _screenGlitching = true;
     const b = document.body;
     const originalFilter = b.style.filter;
     b.style.filter = "invert(1) hue-rotate(90deg)";
     b.style.transform = `translate(${Math.random()*10-5}px, ${Math.random()*10-5}px)`;
     setTimeout(() => {
         b.style.filter = originalFilter;
-        b.style.transform = "none";
+        b.style.transform = "";
+        _screenGlitching = false;
     }, 50);
     SFX.glitch();
 }

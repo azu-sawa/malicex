@@ -15,12 +15,13 @@ document.addEventListener('keydown', (e) => {
 
 // Heartbeat when the player is one hit from death
 setInterval(() => {
+    if (document.hidden) return;
     const hb = document.getElementById('heartbeat-overlay');
     const danger = activeGame === 'MAIN' && state.playerHp === 1;
     if (hb) hb.classList.toggle('heartbeat-active', danger);
-    if (danger && !isMuted && audioCtx) {
-        playTone(55, 'sine', 0.18, 0.18);
-        setTimeout(() => playTone(48, 'sine', 0.14, 0.14), 180);
+    if (danger && !isMuted && audioCtx && audioCtx.state === 'running') {
+        tone(55, 'sine', 0.18, 0.18);
+        tone(48, 'sine', 0.14, 0.14, { when: 0.18 });
     }
 }, 1000);
 
