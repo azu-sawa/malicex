@@ -548,7 +548,7 @@ function hsHorror(dt) {
     }
     // the telephone, whispers and a heartbeat that is not yours
     if (HS.map === 'HALL' && (sanity <= 50 || late) && !HS.ring) { HS.ringT = (HS.ringT === undefined ? 20 : HS.ringT) - dt; if (HS.ringT <= 0) { HS.ring = true; HS.ringT = 3; hsToast('A PHONE IS RINGING'); } }
-    if (HS.ring) { HS.ringT -= dt; if (Math.floor(HS.t * 2) % 2 === 0 && Math.floor((HS.t - dt) * 2) % 2 !== 0) try { tone(880, 'square', 0.12, 0.07); setTimeout(() => tone(740, 'square', 0.12, 0.07), 140); } catch (e) {} if (HS.ringT <= -40) HS.ring = false; }
+    if (HS.ring) { HS.ringT -= dt; if (Math.floor(HS.t * 2) % 2 === 0 && Math.floor((HS.t - dt) * 2) % 2 !== 0) try { tone(880, 'square', 0.12, 0.07); tone(740, 'square', 0.12, 0.07, { when: 0.14 }); } catch (e) {} if (HS.ringT <= -40) HS.ring = false; }
     if (sanity <= 35) { HS.whT = (HS.whT === undefined ? 12 : HS.whT) - dt; if (HS.whT <= 0) { HS.whT = 14 + Math.random() * 16; Math.random() < 0.5 ? SFX.whisper() : SFX.heartbeat(); } }
     // the cat
     const c = HS.cat;
@@ -963,7 +963,7 @@ function hsEnter(p) {
     }
     HS.flash = 0.6; SFX.click();
     let to = p.to, sx = p.sx, sy = p.sy;
-    if (HS.map === 'WRONG' && to === 'HALL' && sanity <= 20 && Math.random() < 0.45) { to = 'WRONG'; sx = 9; sy = 11; setTimeout(() => hsSay('THE DOOR', ['It was a wall. Then it was a door again.', 'You are fairly sure this is the same room.'], '#e2e8f0'), 200); }
+    if (HS.map === 'WRONG' && to === 'HALL' && sanity <= 20 && Math.random() < 0.45) { to = 'WRONG'; sx = 9; sy = 11; setTimeout(() => { if (HS.on) hsSay('THE DOOR', ['It was a wall. Then it was a door again.', 'You are fairly sure this is the same room.'], '#e2e8f0'); }, 200); }
     if (to === 'HALL' && sanity <= 45 && !(HS.lamp > 0)) { const dd = hsData(); dd.fx.doll = Math.min(5, (dd.fx.doll || 0) + 1); }
     hsLoad(to, sx, sy);
     const e = document.getElementById('house-room'); if (e) e.textContent = HOUSE_MAPS[to].name;
@@ -1043,18 +1043,27 @@ function hsBindPad() {
 function hsFit() {
     const cv = document.getElementById('house-canvas'), wrap = document.getElementById('house-stage'); if (!cv || !wrap) return;
     const aw = wrap.clientWidth, ah = wrap.clientHeight; if (!aw || !ah) return;
-    VW = aw < 600 ? 256 : 320;
-    let s = aw / VW, vh = Math.floor(ah / s);
+    const nextVW = aw < 600 ? 256 : 320;
+    let s = aw / nextVW, vh = Math.floor(ah / s);
     if (vh < 176) { s = ah / 176; vh = 176; }
     vh = Math.min(vh, 416);
-    VH = vh; cv.width = VW; cv.height = VH;
+    const nextW = Math.floor(nextVW * s) + 'px', nextH = Math.floor(vh * s) + 'px';
+    VW = nextVW; VH = vh;
+    if (cv.width !== VW) cv.width = VW;
+    if (cv.height !== VH) cv.height = VH;
+    if (cv.style.width !== nextW) cv.style.width = nextW;
+    if (cv.style.height !== nextH) cv.style.height = nextH;
+    const vw = document.getElementById('house-view');
+    if (vw) {
+        if (vw.style.width !== nextW) vw.style.width = nextW;
+        if (vw.style.height !== nextH) vw.style.height = nextH;
+        vw.style.setProperty('--hs', Math.max(0.6, Math.min(1.4, s / 2.2)));
+    }
     if (HS.on && hsGrid) hsCam(true);
-    cv.style.width = Math.floor(VW * s) + 'px'; cv.style.height = Math.floor(VH * s) + 'px';
-    const vw = document.getElementById('house-view'); vw.style.width = cv.style.width; vw.style.height = cv.style.height;
-    vw.style.setProperty('--hs', Math.max(0.6, Math.min(1.4, s / 2.2)));
-    if (hsGrid) hsCam(true);
 }
-window.addEventListener('resize', () => { if (HS.on) hsFit(); });
+window.addEventListener('resize', () => { if (HS.on) hsFit(); }, { passive: true });
+window.addEventListener('orientationchange', () => { if (HS.on) setTimeout(hsFit, 120); }, { passive: true });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (HS.on) hsFit(); }, { passive: true });
 
 // ---------- open / close ----------
 function openHouse() {

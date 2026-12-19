@@ -117,6 +117,7 @@ function flashSaveIndicator() {
 
 // ---------- 5. glue ----------
 function hudTick() {
+    if (document.hidden) return;
     hudSyncControls();
     hudSyncBadges();
 }

@@ -64,6 +64,16 @@ function applyAudioLevels() {
     AudioBus.sfx.gain.setTargetAtTime(0.85, t, 0.05);
 }
 
+function resumeAudio() {
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+        try {
+            const p = audioCtx.resume();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) {}
+    }
+}
+
 function initAudio() {
     if (!AudioCtxClass) return;
     if (!audioCtx) {
@@ -72,9 +82,29 @@ function initAudio() {
         Object.assign(AudioBus, g);
         applyAudioLevels();
         Music.onContextReady();
+        if (typeof audioCtx.addEventListener === 'function') {
+            audioCtx.addEventListener('statechange', () => {
+                if (audioCtx && audioCtx.state === 'running') {
+                    applyAudioLevels();
+                }
+            });
+        }
     }
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    resumeAudio();
 }
+
+// Recover Web Audio automatically on iPad/iOS/mobile after tab switches, lock screen, or interruptions
+['visibilitychange', 'pageshow', 'focus'].forEach(ev => {
+    const tgt = ev === 'visibilitychange' ? document : window;
+    tgt.addEventListener(ev, () => {
+        if (!document.hidden && audioCtx) resumeAudio();
+    }, { passive: true });
+});
+['pointerdown', 'touchend'].forEach(ev => {
+    document.addEventListener(ev, () => {
+        if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) resumeAudio();
+    }, { passive: true });
+});
 
 function refreshAudioButtons() {
     const a = document.getElementById('btn-audio');
@@ -113,6 +143,7 @@ function setMusicVolume(v) {
 // ---------------------------------------------------------------------
 function tone(freq, type, dur, vol, o) {
     if (isMuted || !audioCtx) return;
+    if (audioCtx.state !== 'running') { resumeAudio(); return; }
     o = o || {};
     const ac = audioCtx, t0 = ac.currentTime + (o.when || 0);
     const osc = ac.createOscillator(), g = ac.createGain();
@@ -133,6 +164,7 @@ function tone(freq, type, dur, vol, o) {
 
 function noiseBurst(dur, o) {
     if (isMuted || !audioCtx) return;
+    if (audioCtx.state !== 'running') { resumeAudio(); return; }
     o = o || {};
     const ac = audioCtx, t0 = ac.currentTime + (o.when || 0);
     const src = ac.createBufferSource(); src.buffer = AudioBus.noise; src.loop = true;
@@ -187,7 +219,7 @@ const SFX = {
     shieldBreak: () => { noiseBurst(0.25, { vol: 0.6, type: 'highpass', freq: 2500 }); tone(900, 'square', 0.25, 0.2, { slideTo: 120 }); },
     bell: () => { [1, 2.76, 5.4].forEach((r, i) => tone(330 * r, 'sine', 2.2 / (i + 1), 0.16 / (i + 1), { attack: 0.01 })); },
     thump: () => tone(60, 'sine', 0.18, 0.7, { slideTo: 36 }),
-    heartbeat: () => { SFX.thump(); setTimeout(() => tone(52, 'sine', 0.16, 0.5, { slideTo: 34 }), 170); },
+    heartbeat: () => { SFX.thump(); tone(52, 'sine', 0.16, 0.5, { slideTo: 34, when: 0.17 }); },
     whisper: () => {
         noiseBurst(1.0, { vol: 0.16, type: 'bandpass', freq: 1800, q: 4, slideTo: 3200, attack: 0.25 });
         noiseBurst(0.9, { vol: 0.1, type: 'bandpass', freq: 2600, q: 6, slideTo: 1400, attack: 0.3, when: 0.2 });
@@ -278,9 +310,10 @@ const Music = (() => {
         g.gain.linearRampToValueAtTime(vol, t0 + a);
         g.gain.setValueAtTime(vol, t0 + Math.max(a, dur - 0.35));
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-        let n = o;
-        if (lpf) { const f2 = ac.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = lpf; o.connect(f2); n = f2; }
+        let n = o, f2 = null;
+        if (lpf) { f2 = ac.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = lpf; o.connect(f2); n = f2; }
         n.connect(g); g.connect(out);
+        o.onended = () => { try { o.disconnect(); if (f2) f2.disconnect(); g.disconnect(); } catch (e) {} };
         o.start(t0); o.stop(t0 + dur + 0.05);
     }
     function ping(ac, out, send, f, t0, dur, vol) {
@@ -291,6 +324,7 @@ const Music = (() => {
             g.gain.linearRampToValueAtTime(vol * a, t0 + 0.01);
             g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
             o.connect(g); g.connect(out); if (send) g.connect(send);
+            o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (e) {} };
             o.start(t0); o.stop(t0 + dur + 0.05);
         });
     }
@@ -298,14 +332,18 @@ const Music = (() => {
         const o = ac.createOscillator(), g = ac.createGain();
         o.type = 'sine'; o.frequency.setValueAtTime(110, t0); o.frequency.exponentialRampToValueAtTime(42, t0 + 0.2);
         g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28);
-        o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + 0.32);
+        o.connect(g); g.connect(out);
+        o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (e) {} };
+        o.start(t0); o.stop(t0 + 0.32);
     }
     function hat(ac, out, noise, t0, vol) {
         const s = ac.createBufferSource(); s.buffer = noise;
         const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000;
         const g = ac.createGain();
         g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.05);
-        s.connect(f); f.connect(g); g.connect(out); s.start(t0, rand() * 1.5); s.stop(t0 + 0.07);
+        s.connect(f); f.connect(g); g.connect(out);
+        s.onended = () => { try { s.disconnect(); f.disconnect(); g.disconnect(); } catch (e) {} };
+        s.start(t0, rand() * 1.5); s.stop(t0 + 0.07);
     }
     function swell(ac, out, noise, t0, dur, vol) {
         const s = ac.createBufferSource(); s.buffer = noise; s.loop = true;
@@ -313,7 +351,9 @@ const Music = (() => {
         f.frequency.setValueAtTime(400, t0); f.frequency.exponentialRampToValueAtTime(3000, t0 + dur);
         const g = ac.createGain();
         g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + dur * 0.9); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
-        s.connect(f); f.connect(g); g.connect(out); s.start(t0, rand()); s.stop(t0 + dur + 0.05);
+        s.connect(f); f.connect(g); g.connect(out);
+        s.onended = () => { try { s.disconnect(); f.disconnect(); g.disconnect(); } catch (e) {} };
+        s.start(t0, rand()); s.stop(t0 + dur + 0.05);
     }
 
     // Schedules ONE bar at absolute time t0. Pure w.r.t. (ac, bus, params), so it can run offline.
@@ -384,7 +424,13 @@ const Music = (() => {
     function ensureScene() {
         if (!audioCtx || !AudioBus.music) return;
         const ac = audioCtx;
-        if (S.sceneGain) { const old = S.sceneGain; old.gain.cancelScheduledValues(ac.currentTime); old.gain.setTargetAtTime(0, ac.currentTime, 0.35); setTimeout(() => { try { old.disconnect(); } catch (e) {} }, 2500); }
+        const sched = (typeof RunTimers !== 'undefined' && RunTimers.rawTimeout) ? RunTimers.rawTimeout : setTimeout;
+        if (S.sceneGain) {
+            const old = S.sceneGain;
+            old.gain.cancelScheduledValues(ac.currentTime);
+            old.gain.setTargetAtTime(0, ac.currentTime, 0.35);
+            sched(() => { try { old.disconnect(); } catch (e) {} }, 2500);
+        }
         if (S.scene === 'off') { S.sceneGain = null; return; }
         S.sceneGain = ac.createGain(); S.sceneGain.gain.value = 0;
         S.sceneGain.gain.setTargetAtTime(1, ac.currentTime, 0.4);
@@ -395,15 +441,20 @@ const Music = (() => {
         if (!audioCtx || S.scene === 'off' || !S.sceneGain) return;
         if (audioCtx.state !== 'running') return;
         const now = audioCtx.currentTime;
-        if (S.next < now) S.next = now + 0.05;
+        if (S.next < now || S.next - now > 12) S.next = now + 0.05;
         let guard = 0;
-        while (S.next < now + 0.6 && guard++ < 4) {
+        while (S.next < now + 1.5 && guard++ < 6) {
             const d = scheduleBar(audioCtx, AudioBus, S.sceneGain, S.scene, S.bar, {
                 t0: S.next, stage: S.stage, intensity: intensity(), phase: S.phase, sanity: S.sanity, lowHp: S.lowHp });
             S.next += d; S.bar++;
         }
     }
-    function startTimer() { if (!S.timer) S.timer = setInterval(pump, 120); }
+    function startTimer() {
+        if (!S.timer) {
+            const iv = (typeof RunTimers !== 'undefined' && RunTimers.rawInterval) ? RunTimers.rawInterval : setInterval;
+            S.timer = iv(pump, 150);
+        }
+    }
 
     return {
         scenes: SCENES, state: S,

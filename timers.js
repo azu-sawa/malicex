@@ -33,6 +33,8 @@ const RunTimers = (() => {
         clearAll() {
             timeouts.forEach(id => ct(id)); intervals.forEach(id => ci(id));
             timeouts.clear(); intervals.clear();
-        }
+        },
+        rawTimeout: st,
+        rawInterval: si
     };
 })();

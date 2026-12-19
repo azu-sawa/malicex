@@ -249,18 +249,22 @@ function cinePlay(id, done, opts) {
 }
 
 function cineNextShot() {
+    clearTimeout(CINE.cutTimer); clearTimeout(CINE.shotTimer);
+    clearInterval(CINE.typing); CINE.typing = null;
     const sc = CINE.script;
     CINE.shot++;
     if (CINE.shot >= sc.shots.length) return cineEnd();
     const sh = sc.shots[CINE.shot];
     const stage = cineEl('cine-stage');
     stage.classList.add('cut');
-    setTimeout(() => stage.classList.remove('cut'), 240);
+    CINE.cutTimer = setTimeout(() => { if (CINE.on) stage.classList.remove('cut'); }, 240);
     CINE.art = sh.art; CINE.t0 = performance.now();
     CINE.line = -1;
-    cineEl('cine-text').innerHTML = '';
+    const ct = cineEl('cine-text');
+    ct.innerHTML = '';
+    ct.scrollTop = 0;
     cineEl('cine-count').textContent = (CINE.shot + 1) + ' / ' + sc.shots.length;
-    setTimeout(cineNextLine, 260);
+    CINE.shotTimer = setTimeout(cineNextLine, 260);
 }
 
 function cineNextLine() {
@@ -293,6 +297,7 @@ function cineAdvance() {
 }
 
 function cineEnd() {
+    clearTimeout(CINE.cutTimer); clearTimeout(CINE.shotTimer);
     clearInterval(CINE.typing); CINE.typing = null;
     cancelAnimationFrame(CINE.raf);
     CINE.on = false;

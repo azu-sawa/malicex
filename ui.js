@@ -109,19 +109,28 @@ function chooseStory(m) {
     playCutscene(STORY_LINES.en[m]);
 }
 
+let _introTimers = [];
+function clearIntroTimers() {
+    _introTimers.forEach(id => clearTimeout(id));
+    _introTimers = [];
+}
+
 function playCutscene(lines) {
     const s = document.getElementById('intro-screen');
     const c = document.getElementById('intro-content');
     const btn = document.getElementById('skip-intro');
     if (!s || !c || !btn) return;
+    clearIntroTimers();
     c.innerHTML = '';
     btn.classList.add('hidden');
     s.classList.remove('hidden');
+    s.scrollTop = 0;
     document.getElementById('main-menu').classList.add('hidden');
     activeGame = 'CUTSCENE';
     let d = 0;
     lines.forEach((l, i) => {
-        setTimeout(() => {
+        const tid = setTimeout(() => {
+            if (activeGame !== 'CUTSCENE') return;
             const p = document.createElement('p');
             p.className = 'intro-text text-xl font-vt323';
             p.innerHTML = l;
@@ -131,11 +140,13 @@ function playCutscene(lines) {
                 saveGame();
             }
         }, d);
+        _introTimers.push(tid);
         d += 2500;
     });
 }
 
 function endIntro() {
+    clearIntroTimers();
     document.getElementById('intro-screen').classList.add('hidden');
     showMenu();
 }
@@ -145,6 +156,8 @@ function showMenu() {
     updateTexts();
     document.getElementById('intro-screen').classList.add('hidden');
     document.getElementById('main-menu').classList.remove('hidden');
+    const sh = document.getElementById('sanity-hud'); if (sh) sh.classList.add('hidden');
+    const eh = document.getElementById('endless-hud'); if (eh) eh.classList.add('hidden');
     document.getElementById('story-mode-indicator').innerText = `SUBJECT: ${storyMode}`;
     activeGame = 'MENU';
     Music.setScene('menu');

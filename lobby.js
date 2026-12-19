@@ -14,7 +14,16 @@ function showLobbyTab(id, fromUser) {
     });
     if (settings.lobbyTab !== id) { settings.lobbyTab = id; saveSettings(); }
     if (id === 'archive') { renderContracts(); renderArchiveExtras(); }
-    if (fromUser) { try { const n = document.querySelector('.lobby-tabs'); if (n && window.innerWidth < 700) n.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }
+    if (fromUser) {
+        try {
+            const menu = document.getElementById('main-menu');
+            const n = document.querySelector('.lobby-tabs');
+            if (menu && n && window.innerWidth < 700) {
+                const targetTop = Math.max(0, n.offsetTop);
+                if (menu.scrollTop > targetTop + 8) menu.scrollTo({ top: targetTop, behavior: 'smooth' });
+            }
+        } catch (e) {}
+    }
 }
 
 const MODE_INFO = {

@@ -61,7 +61,7 @@ function halluTick() {
 function halluEnd() {
     halluOn = false;
     document.body.classList.remove('hallu-on');
-    document.querySelectorAll('[style*="translate"], [style*="rotate"]').forEach(c => { c.style.removeProperty('translate'); c.style.removeProperty('rotate'); });
+    document.querySelectorAll('#game-ui .card').forEach(c => { c.style.removeProperty('translate'); c.style.removeProperty('rotate'); });
     unscrambleAll();
     if (typeof state !== 'undefined' && state) state.phantoms = {};
     if (activeGame === 'MAIN' && state) { renderUI(); }
