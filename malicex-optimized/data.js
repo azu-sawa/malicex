@@ -142,7 +142,7 @@ const SHOP_CATALOG = [
     { id: 'bluffPack', price: 650, grant: ['BLUFF', 'BLUFF'], color: 'text-pink-400', icon: px('mask'), en_n: "BLUFF KIT", en_d: "2x Bluff for next run" },
     { id: 'goldTooth', price: 4000, color: 'text-yellow-400', icon: px('skull'), en_n: "GOLD TOOTH", en_d: "+10% cash on every win (Permanent)" },
     { id: 'steadyHands', price: 5000, color: 'text-blue-300', icon: px('brain'), en_n: "STEADY HANDS", en_d: "Every run starts with at least 70 Sanity" },
-    { id: 'fragFinder', price: 2500, color: 'text-violet-400', icon: px('magnifier'), en_n: "FRAGMENT FINDER", en_d: "+10% chance of a lore page after each won round (Permanent)" },
+    { id: 'fragFinder', price: 2500, color: 'text-violet-400', icon: px('magnifier'), en_n: "LORE FINDER", en_d: "+10% chance of a lore page after each won round (Permanent)" },
     { id: 'lockpicks', price: 1200, color: 'text-amber-400', icon: px('key'), en_n: "LOCKPICK SET", en_d: "House: the chest lock's pale zone is wider (Permanent)" },
     { id: 'stethoscope', price: 1400, color: 'text-cyan-300', icon: px('lungs'), en_n: "STETHOSCOPE", en_d: "House: the safe tells you which dials are right (Permanent)" }
 ];
