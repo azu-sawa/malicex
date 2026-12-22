@@ -5,7 +5,7 @@
 // Name, clock, history and low sanity shape what it says and shows.
 // All of it is cosmetic: nothing here changes odds or damages saves.
 // =====================================================================
-const PSY = { ghost: null, gx: 0, gy: 0, mx: 0, my: 0, abandoned: false, eyes: null };
+const PSY = { ghost: null, ghostTimer: null, ghostOn: false, gx: 0, gy: 0, mx: 0, my: 0, abandoned: false, eyes: null };
 
 function playerName() { return (settings.name || '').trim() || 'stranger'; }
 function clockText() {
@@ -156,11 +156,20 @@ function ghostTick() {
     if (!g) return;
     const tier = typeof sanityTier === 'function' ? sanityTier().id : 'STEADY';
     const on = settings.cursor && !settings.lowfx && ['FRACTURED', 'BROKEN'].includes(tier) && activeGame !== 'STARTUP';
-    g.style.opacity = on ? (tier === 'BROKEN' ? 0.55 : 0.32) : 0;
-    if (!on) return;
-    PSY.gx += (PSY.mx - 70 - PSY.gx) * 0.06;
-    PSY.gy += (PSY.my + 26 - PSY.gy) * 0.06;
-    g.style.transform = `translate(${PSY.gx}px, ${PSY.gy}px)`;
+    if (on) {
+        g.style.opacity = tier === 'BROKEN' ? 0.55 : 0.32;
+        PSY.ghostOn = true;
+        PSY.gx += (PSY.mx - 70 - PSY.gx) * 0.06;
+        PSY.gy += (PSY.my + 26 - PSY.gy) * 0.06;
+        g.style.transform = `translate(${PSY.gx}px, ${PSY.gy}px)`;
+    } else if (PSY.ghostOn) {
+        g.style.opacity = 0;
+        PSY.ghostOn = false;
+    }
+    // The trail needs 30 Hz only while visible. Poll slowly while dormant so
+    // settings and Sanity changes still take effect without an idle hot loop.
+    const schedule = (typeof RunTimers !== 'undefined' && RunTimers.rawTimeout) ? RunTimers.rawTimeout : setTimeout;
+    PSY.ghostTimer = schedule(ghostTick, on ? 33 : 500);
 }
 
 // ---------- 7. CRT pointer ----------
@@ -196,5 +205,6 @@ function psycheInit() {
     setInterval(rotateWhisper, 9000);
     setInterval(lobbyCorrupt, 5000);
     setInterval(() => { if (Math.random() < 0.5) blinkEyes(); }, 3200);
-    setInterval(ghostTick, 33);
+    clearTimeout(PSY.ghostTimer);
+    ghostTick();
 }

@@ -1,7 +1,5 @@
 "use strict";
 
-"use strict";
-
 const VERSION = 'malicex_save_v1';
 const PREV_VERSION = 'dmh_save_v7.0_last_table';   // pre-rename save key, read once and migrated
 

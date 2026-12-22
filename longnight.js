@@ -27,7 +27,11 @@ function lnAdj(room) {
 function lnRoomPath(from, to) {      // list of rooms from `from` (excluded) to `to`
     if (from === to) return [];
     const prev = { [from]: null }, q = [from];
-    while (q.length) { const c = q.shift(); if (c === to) break; lnAdj(c).forEach(n => { if (!(n in prev)) { prev[n] = c; q.push(n); } }); }
+    for (let head = 0; head < q.length; head++) {
+        const c = q[head];
+        if (c === to) break;
+        lnAdj(c).forEach(n => { if (!(n in prev)) { prev[n] = c; q.push(n); } });
+    }
     if (!(to in prev)) return null;
     const out = []; let c = to; while (c !== from) { out.unshift(c); c = prev[c]; } return out;
 }
@@ -198,8 +202,8 @@ function lnPathStep(h) {   // next tile centre toward the player, or null
     if (sx === tx && sy === ty) return null;
     const key = (x, y) => y * 64 + x, prev = {}; prev[key(sx, sy)] = -1;
     const q = [[sx, sy]]; let hit = null;
-    while (q.length) {
-        const [cx, cy] = q.shift();
+    for (let head = 0; head < q.length; head++) {
+        const [cx, cy] = q[head];
         if (Math.abs(cx - tx) + Math.abs(cy - ty) <= 1 && !(cx === sx && cy === sy) || (cx === tx && cy === ty)) { hit = [cx, cy]; break; }
         [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const nx = cx + dx, ny = cy + dy; if (ny < 0 || nx < 0 || ny >= hsMH || nx >= hsMW || g[ny][nx] !== 0 || key(nx, ny) in prev) return; prev[key(nx, ny)] = key(cx, cy); q.push([nx, ny]); });
     }

@@ -49,7 +49,7 @@ function bgmPick(id, fromDial) {
 }
 function radioTrackBtns() {
     const cur = Music.getTrack();
-    return RADIO_TRACKS.map(t => `<button class="trk ${cur === t.id ? 'on' : ''} ${trackOpen(t) ? '' : 'lock'}" onclick="bgmPick('${t.id}')"><b>${t.name}</b><i>${t.f.toFixed(1)}</i></button>`).join('');
+    return RADIO_TRACKS.map(t => `<button class="trk ${cur === t.id ? 'on' : ''} ${trackOpen(t) ? '' : 'lock'}" onclick="bgmPick('${t.id}')"><b>${px('radio')} ${t.name}</b><i>${t.f.toFixed(1)}</i></button>`).join('');
 }
 
 let radioSave = { found: {}, hpMod: 0 };

@@ -22,7 +22,10 @@ const KEY_ACTIONS = [
 const KEY_DEFAULTS = {}; KEY_ACTIONS.forEach(a => { KEY_DEFAULTS[a[0]] = a[3]; });
 let KEYMAP = { ...KEY_DEFAULTS };
 let keyListening = null;
-try { const d = JSON.parse(Store.get(KEYS_KEY) || '{}'); Object.keys(d).forEach(k => { if (k in KEY_DEFAULTS && typeof d[k] === 'string') KEYMAP[k] = d[k]; }); } catch (e) {}
+function validKeyBinding(key) {
+    return typeof key === 'string' && key.length > 0 && key.length <= 24 && !/[\u0000-\u001f\u007f]/.test(key);
+}
+try { const d = JSON.parse(Store.get(KEYS_KEY) || '{}'); Object.keys(d).forEach(k => { if (k in KEY_DEFAULTS && validKeyBinding(d[k])) KEYMAP[k] = d[k]; }); } catch (e) {}
 
 function normKey(k) { return k && k.length === 1 ? k.toLowerCase() : k; }
 function keyLabel(action) {
@@ -44,6 +47,7 @@ function startRebind(action) {
 function resetKeys() { KEYMAP = { ...KEY_DEFAULTS }; keysSave(); keyListening = null; SFX.click(); renderKeysBox(); syncKeyHints(); }
 
 function assignKey(action, key) {
+    if (!(action in KEY_DEFAULTS) || !validKeyBinding(key)) return;
     const old = KEYMAP[action];
     KEY_ACTIONS.forEach(a => {                      // a clash swaps keys, so nothing ends up unbound
         if (a[0] !== action && KEYMAP[a[0]] === key && keysClash(action, a[0])) KEYMAP[a[0]] = old;
@@ -55,11 +59,35 @@ function assignKey(action, key) {
 function renderKeysBox() {
     const box = document.getElementById('keys-box');
     if (!box) return;
-    box.innerHTML = `<div class="contracts-title">CONTROLS <span class="terms-bonus">${keyListening ? 'PRESS A KEY' : 'tap to rebind'}</span></div>` +
-        `<div class="keys-grid">` + KEY_ACTIONS.map(a => {
-            const on = keyListening === a[0];
-            return `<button class="key-row ${on ? 'listening' : ''}" onclick="startRebind('${a[0]}')"><span>${a[1]}</span><b>${on ? '...' : keyLabel(a[0])}</b></button>`;
-        }).join('') + `</div><button class="mode-card mode-slim" onclick="resetKeys()">RESET KEYS</button>`;
+    box.replaceChildren();
+    const title = document.createElement('div');
+    title.className = 'contracts-title';
+    title.append('CONTROLS ');
+    const hint = document.createElement('span');
+    hint.className = 'terms-bonus';
+    hint.textContent = keyListening ? 'PRESS A KEY' : 'tap to rebind';
+    title.appendChild(hint);
+    const grid = document.createElement('div');
+    grid.className = 'keys-grid';
+    KEY_ACTIONS.forEach(a => {
+        const on = keyListening === a[0];
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `key-row ${on ? 'listening' : ''}`;
+        button.addEventListener('click', () => startRebind(a[0]));
+        const label = document.createElement('span');
+        label.textContent = a[1];
+        const binding = document.createElement('b');
+        binding.textContent = on ? '...' : keyLabel(a[0]);
+        button.append(label, binding);
+        grid.appendChild(button);
+    });
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'mode-card mode-slim';
+    reset.textContent = 'RESET KEYS';
+    reset.addEventListener('click', resetKeys);
+    box.append(title, grid, reset);
 }
 
 // put the real key names on every button that shows one

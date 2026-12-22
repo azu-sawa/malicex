@@ -1,7 +1,7 @@
 "use strict";
 
 // ---------- SELF TEST + DEBUG HANDLE ----------
-function runSelfTests() {
+async function runSelfTests() {
     const C = (r, su) => ({ rank: String(r), suit: su, val: r });
     const t = (h, c) => evalHand(h, c);
     const results = [];
@@ -52,7 +52,8 @@ function runSelfTests() {
     const sv = { a: 1 }; Store.set('__t', JSON.stringify(sv)); eq('store roundtrip', JSON.parse(Store.get('__t')).a, 1); Store.remove('__t');
     eq('mode multipliers cover finale', MODE_MULT.FINALE > 1, true);
     eq('name fill', psychFill('{name}|{runs}').split('|').length, 2);
-    eq('import rejects junk', (() => { const b = document.getElementById('save-io'); const o = b.value; b.value = 'nope'; importSave(); b.value = o; return true; })(), true);
+    const junkImport = await SAVE.read('nope');
+    eq('import rejects junk', junkImport.ok, false);
     // ---- Md8 checks: save system ----
     { const env = SAVE.envelope(SAVE.collect(), 7), r = SAVE.parse(env.raw);
       eq('save envelope roundtrips with its checksum', r.ok && r.rev === 7 && r.data.money === globalMoney, true);
@@ -153,8 +154,8 @@ function runSelfTests() {
 }
 
 window.dmhTest = runSelfTests;
-function runUiSelfTest() {
-    const r = runSelfTests();
+async function runUiSelfTest() {
+    const r = await runSelfTests();
     setSysMsg(r.fails.length ? ('Self-test: ' + r.fails.length + ' failed: ' + r.fails.map(f => f.name).join(', ')) : ('Self-test passed: ' + r.passed + '/' + r.total));
 }
 
@@ -172,4 +173,6 @@ window.dmhDebug = {
     setPersonality: (k) => { currentDealerPersonality = k; }, evalHand, hasRelic
 };
 
-if (/[?&]test\b/.test(location.search)) setTimeout(runSelfTests, 0);
+if (/[?&]test\b/.test(location.search)) {
+    setTimeout(() => runSelfTests().catch(e => console.error('[DMH self-test] failed to complete', e)), 0);
+}
