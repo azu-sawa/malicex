@@ -241,11 +241,6 @@ function renderLedger() {
             const div = document.createElement('div');
             div.className = `lore-entry ${isUnlocked ? '' : 'locked'}`;
             div.innerHTML = isUnlocked ? entry.text : "[ PAGE MISSING ]";
-            if (isUnlocked && typeof FRAG_FILMS !== 'undefined' && FRAG_FILMS[entry.id]) {
-                const seenF = (meta.cineSeen || {})[FRAG_FILMS[entry.id]];
-                const bt = document.createElement('button'); bt.className = 'frag-play' + (seenF ? '' : ' fresh'); bt.textContent = seenF ? '\u25B6 FILM' : '\u25B6 NEW FILM';
-                bt.onclick = () => playFragFilm(entry.id); div.appendChild(bt);
-            }
             loreList.appendChild(div);
         });
     }

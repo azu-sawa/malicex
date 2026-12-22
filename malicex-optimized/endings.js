@@ -83,7 +83,8 @@ function recordRunEnd(el) {
 }
 
 // ---------- LORE TIED TO TROPHIES ----------
-const LORE_BY_ACH = { PACIFIST: 11, DEVIL_SLAYER: 12, ANCIENT_SLAIN: 13, MIMIC_SLAYER: 14, GAUNTLET_CLEAR: 15, ENDING_ALL: 16 };
+const LORE_BY_ACH = { PACIFIST: 11, DEVIL_SLAYER: 12, ANCIENT_SLAIN: 13, MIMIC_SLAYER: 14, GAUNTLET_CLEAR: 15, ENDING_ALL: 16,
+    SAFE_CRACKED: 68, MUSIC_BOX: 69, FIVE_FRAMES: 70, LOCK_PICKED: 71, LANDLORD: 62, FIRST_LIGHT: 63, ANSWERED: 60 };
 
 LORE_ENTRIES.push(
     { id: 11, text: "\"I never lifted the barrel. He still bled. Mercy is only another way to lose.\"" },
@@ -91,7 +92,10 @@ LORE_ENTRIES.push(
     { id: 13, text: "\"The Elder was not the last dealer. It was the first player.\"" },
     { id: 14, text: "\"It copied my hands, my breath, my fear. It forgot to copy my doubt.\"" },
     { id: 15, text: "\"Four tables. One door. The door was painted on.\"" },
-    { id: 16, text: "\"Every ending is the same room, seen from a different chair.\"" }
+    { id: 16, text: "\"Every ending is the same room, seen from a different chair.\"" },
+    { id: 60, text: '\"The telephone only rings for people who are home.\"' },
+    { id: 62, text: '\"A candle burns for every tenant. The wick is the person.\"' },
+    { id: 63, text: '\"Someone is counting the nights from outside the window.\"' }
 );
 
 function unlockLoreFor(achId) {

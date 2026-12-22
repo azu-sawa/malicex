@@ -90,10 +90,9 @@ Self-test: open `index.html?test` and check the console (38 checks).
 
 ## Md8 - THE LONG NIGHT
 - **Md8.1 cut:** the Weekly seed and THE WARD were removed to keep the game focused (Tenants stay). Saves migrate to schema 3: the Nurse's Key is refunded in Marks and leftover Ward/weekly data is dropped.
-- **The Long Night** (ring the bell in the Study, once a day): five minutes in the dark House. Tenants you beat hunt you room to room. Candles, salt and doors keep you alive, a caught player plays a short shell duel (THE CATCH) in the menu. Dawn pays cash, marks and sometimes a lore page. A night cut off by a closed tab is handed back.
 - **House puzzles**: a safe, a music box, a four-portrait riddle, a three-pin lock.
-- **Lore films**: every lore fragment now has a short cutscene, replayable from the Grimoire.
-- **Shop + Marks shop**: candle box, lantern, felt soles, salt, earplugs, coffee, fragment finder, lockpicks, stethoscope; second night, hunter's map, last candle, tenant's deed, last rites, lost page, nurse's key.
+- **House puzzles**: the safe, music box, portrait frames and old chest unlock rewards and lore pages.
+- **Shop + Marks shop**: run supplies, lore finder, lockpicks, stethoscope, radio tracks, and the cellar key.
 - **Save system v2**: checksummed envelope, schema migrations, two rotating backups plus a backup at every run start, a damaged save is kept (never deleted) and the game falls back to a backup, other-tab guard, flush on tab hide, quota handling, gear returned after a cut-off run, export as short compressed code or .json file with settings included, backup list with restore, import preview.
 - 1v1 mode removed. Object names in the House are real text now, not scaled canvas pixels.
 

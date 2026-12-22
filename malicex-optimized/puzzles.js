@@ -3,7 +3,7 @@
 // =====================================================================
 // HOUSE PUZZLES (Md8): a safe with a combination you have to find, a
 // music box, a lock to pick, and a wall of portraits to put in order.
-// Each pays Marks and a lore fragment (which plays its film).
+// Each pays Marks and a lore page.
 // =====================================================================
 function pzData() {
     const d = hsData(); d.puz = d.puz || {};
@@ -18,7 +18,7 @@ function pzWin(id, o) {
     if (o.marks) addMarks(o.marks);
     if (o.cash) { globalMoney += o.cash; totalStats.moneyEarned += o.cash; try { hsCash(); updateMoneyDisplay(true); } catch (e) {} }
     if (o.ach) { try { unlockAchievement(o.ach); } catch (e) {} }
-    if (o.lore) fragGive(o.lore);
+    if (o.lore && !unlockedLore.includes(o.lore)) unlockedLore.push(o.lore);
     saveGame(); SFX.win(); HS.flash = 0.5;
 }
 

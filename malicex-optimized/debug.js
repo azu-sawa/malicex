@@ -61,30 +61,17 @@ async function runSelfTests() {
       eq('sanitise clamps junk', (() => { const c = SAVE.sanitise({ money: 'x', sanity: 400, achievements: ['A', 'A', 3], unlockedLore: [1, 1, 'z'], upgrades: null, meta: 5 }); return c.money === 200 && c.sanity === 100 && c.achievements.length === 1 && c.unlockedLore.length === 1 && typeof c.upgrades === 'object'; })(), true);
       eq('sanitise is idempotent', JSON.stringify(SAVE.sanitise(SAVE.sanitise(SAVE.collect()))) === JSON.stringify(SAVE.sanitise(SAVE.collect())), true);
       eq('hash is stable', SAVE.sum('malicex') === SAVE.sum('malicex') && SAVE.sum('a') !== SAVE.sum('b'), true); }
-    // ---- Md8 checks: the Long Night ----
-    { const keep = meta.brassKey; meta.brassKey = 1;
-      eq('every night room is reachable from the Study', LN_ROOMS.every(r => lnRoomPath('STUDY', r) !== null), true);
-      eq('a room path is a chain of doors', LN_ROOMS.every(r => { const p = lnRoomPath('STUDY', r); let c = 'STUDY'; return p.every(n => { const ok = lnAdj(c).includes(n); c = n; return ok; }); }), true);
-      meta.brassKey = keep;
-      const hs = lnPickHunters(); eq('2 to 4 distinct valid hunters', hs.length >= 2 && hs.length <= 4 && new Set(hs).size === hs.length && hs.every(k => HOUSE_FOLK[k]), true);
-      const all = ['SADISTIC', 'CALCULATING', 'UNPREDICTABLE', 'MIMIC', 'ANCIENT', 'WARDEN'];
-      eq('duels always finish and keep the shell count honest', (() => { for (let g = 0; g < 400; g++) { const S = lnDuelNew(all[g % all.length], g % 300); let n = 0; while (!S.over && n++ < 300) { const who = S.turn; lnDuelShoot(S, who, who === 'me' ? (Math.random() < 0.5 ? 'other' : 'self') : lnDuelAI(S)); if (S.live < 0 || S.blank < 0 || S.live + S.blank !== S.chamber.length) return false; } if (!S.over || (S.me > 0 && S.him > 0)) return false; } return true; })(), true);
-      eq('duel AI answers sensibly', all.every(k => ['other', 'self'].includes(lnDuelAI({ k, live: 2, blank: 3, last: 'self' }))), true);
-      eq('shooting a blank at yourself keeps your turn', (() => { const S = lnDuelNew('SADISTIC', 0); S.chamber = [0, 1, 1]; S.live = 2; S.blank = 1; S.turn = 'me'; lnDuelShoot(S, 'me', 'self'); return S.turn === 'me' && S.me === 2; })(), true); }
-    // ---- Md8 checks: puzzles and films ----
+    // ---- House puzzles ----
     { const perms = a => a.length < 2 ? [a] : a.flatMap((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).map(r => [x].concat(r)));
       const rule = o => { const at = k => o.indexOf(k); return (at('MIMIC') === 0 || at('MIMIC') === 3) && Math.abs(at('CALCULATING') - at('MIMIC')) === 1 && at('SADISTIC') < at('WARDEN') && at('WARDEN') !== 0 && at('WARDEN') !== 3; };
       const sol = perms(['SADISTIC', 'WARDEN', 'CALCULATING', 'MIMIC']).filter(rule);
       eq('the portrait riddle has exactly one answer, and it is the stored one', sol.length === 1 && pzSolved(sol[0]), true); }
-    eq('every fragment film points at a real lore page and cutscene', Object.keys(FRAG_FILMS).every(id => LORE_ENTRIES.some(l => l.id === +id) && CINE_SCRIPTS[FRAG_FILMS[id]]), true);
-    eq('every film has a title', Object.values(FRAG_FILMS).every(f => FRAG_TITLES[f]), true);
-    eq('Md8 cutscenes exist', ['ln_begin', 'ln_dawn', 'ln_taken'].every(k => CINE_SCRIPTS[k]), true);
-    eq('new lore pages have text', [60, 61, 62, 63, 66, 67, 68, 69, 70, 71].every(i => { const l = LORE_ENTRIES.find(x => x.id === i); return l && l.text && l.text.length > 10; }), true);
+    eq('house and puzzle lore pages have text', [60, 62, 63, 68, 69, 70, 71].every(i => { const l = LORE_ENTRIES.find(x => x.id === i); return l && l.text && l.text.length > 10; }), true);
     eq('puzzle objects sit inside their rooms', Object.keys(PZ_OBJS).every(r => PZ_OBJS[r].every(o => o.x >= 0 && o.y >= 0 && o.x + o.w <= HOUSE_MAPS[r].w && o.y + o.h <= HOUSE_MAPS[r].h)), true);
     // ---- Md8 checks: shop ----
     eq('Md8 cash items are well formed', SHOP_CATALOG.filter(i => i.buy || i.on).every(i => i.en_n && i.en_d && i.price > 0 && (i.repeat || typeof i.on === 'function')), true);
     eq('Md8 Marks items are well formed', MARKS_CATALOG.filter(i => i.buy).every(i => i.n && i.d && i.cost > 0 && (i.repeat || typeof i.on === 'function')), true);
-    eq('every new achievement has a hint', ['DAWN_BREAKS', 'UNSEEN', 'CAUGHT_3', 'SAFE_CRACKED', 'MUSIC_BOX', 'FIVE_FRAMES', 'LOCK_PICKED', 'FILM_5', 'FILM_ALL'].every(k => ACHIEVEMENTS[k] && ACHIEVEMENTS[k].hint), true);
+    eq('house puzzle achievements have hints', ['SAFE_CRACKED', 'MUSIC_BOX', 'FIVE_FRAMES', 'LOCK_PICKED'].every(k => ACHIEVEMENTS[k] && ACHIEVEMENTS[k].hint), true);
     // ---- 1.0 checks: first-night guide ----
     eq('guide steps have text and checks', GUIDE_STEPS.every(g => g.t && g.h && typeof g.ok === 'function'), true);
     eq('guide state counts done steps', (() => { const g = guideState(); return g.done.length + (g.next ? 1 : 0) <= GUIDE_STEPS.length && (g.all || !!g.next); })(), true);

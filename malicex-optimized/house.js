@@ -77,7 +77,6 @@ const HOUSE_MAPS = {
             { t: 'jukebox', x: 18, y: 0, w: 2, h: 2, solid: 1, act: 'juke', label: 'JUKEBOX' },
             { t: 'npc', who: 'CUSTODIAN', x: 16, y: 7, w: 1, h: 1, solid: 1, act: 'talk' },
             { t: 'coin', x: 3, y: 9, w: 1, h: 1, id: 'arc1', amt: 70, label: 'COIN' },
-            { t: 'scrap', x: 19, y: 9, w: 1, h: 1, id: 'as1', k: 'FILM', label: 'FILM REEL' },
             { t: 'scrap', x: 9, y: 9, w: 1, h: 1, id: 'as2', k: 'TOOTH', label: 'LOOSE TOOTH' }] },
     CORRIDOR: { name: "DEALERS' ROW", w: 28, h: 11, floor: ['#2a0f14', '#32141a'], wall: '#12080a', trim: '#b45309', song: 'house_corridor',
         objs: [
@@ -93,7 +92,7 @@ const HOUSE_MAPS = {
             { t: 'npc', who: 'FIRST', x: 19, y: 8, w: 1, h: 1, solid: 1, act: 'talk' },
             { t: 'coin', x: 25, y: 5, w: 1, h: 1, id: 'cor1', amt: 80, label: 'COIN' },
             { t: 'scrap', x: 15, y: 9, w: 1, h: 1, id: 'cs1', k: 'TOOTH', label: 'LOOSE TOOTH' },
-            { t: 'scrap', x: 24, y: 8, w: 1, h: 1, id: 'cs2', k: 'FILM', label: 'FILM REEL' }] },
+            { t: 'scrap', x: 24, y: 8, w: 1, h: 1, id: 'cs2', k: 'CANDLE', label: 'CANDLE STUB' }] },
     LIBRARY: { name: 'THE LIBRARY', w: 18, h: 12, floor: ['#1a1410', '#21190f'], wall: '#0e0a07', trim: '#a16207', song: 'house_library',
         objs: [
             { t: 'portal', x: 0, y: 8, w: 1, h: 2, to: 'HALL', sx: 20, sy: 10 },
@@ -321,7 +320,7 @@ const HS_ME = { coat: '#0e7490', trim: '#38bdf8', skin: '#e8c8a4', hair: '#3b2f2
 
 
 
-const HS_SCRAP = { TOOTH: '#f1f5f9', WIRE: '#d97706', CANDLE: '#fde68a', FILM: '#64748b' };
+const HS_SCRAP = { TOOTH: '#f1f5f9', WIRE: '#d97706', CANDLE: '#fde68a' };
 function hsDrawObj(g, o, t) {
     const x = o.x * TILE, y = o.y * TILE, w = o.w * TILE, h = o.h * TILE;
     switch (o.t) {
@@ -646,7 +645,7 @@ const HS_NOTES = {
     n2: ['A BOOK: "THE FIRST HAND"', 'He dealt one hand and called it the whole of his life. Later he learned that was true.'],
     n3: ['A BOOK: "SMALL MUSIC"', 'A lullaby: low, middle, high, middle. It is played for someone who has stopped listening.'],
     n4: ['A BOOK: "THE OTHER ROOM"', 'Sometimes the hall has a second door. It is not hidden. You only see it when you stop being afraid of what is behind it.', 'Or when the piano plays the wrong tune: the highest key, the lowest key, and again.'],
-    n5: ['A BOOK: "ON SCRAPS"', 'What you cannot use, keep. Tooth, wire, candle, film. A workbench in the hall turns scraps into small kindnesses for the next night.'],
+    n5: ['A BOOK: "ON SCRAPS"', 'What you cannot use, keep. Tooth, wire, candle. A workbench in the hall turns scraps into small kindnesses for the next run.'],
     n6: ['A LOOSE PAGE', 'In pencil: "If you can hear the radio and you did not turn it on, do not turn around. Count to ten. It will be gone. It always is."']
 };
 const HS_FORTUNES = [
@@ -658,11 +657,11 @@ const HS_FORTUNES = [
 const HS_RECIPES = [
     { id: 'lamp', name: 'SANITY LAMP', cost: { CANDLE: 2 }, text: 'Next run starts with +15 Sanity.', fx: { sanity: 15 } },
     { id: 'charm', name: 'COPPER CHARM', cost: { WIRE: 2, TOOTH: 1 }, text: 'Next run pays 15% more.', fx: { reward: 1.15 } },
-    { id: 'kit', name: 'STARTER KIT', cost: { FILM: 1, WIRE: 1 }, text: 'Next run starts with +$200.', fx: { cash: 200 } },
-    { id: 'moon', name: 'MOON TONIC', night: 1, cost: { CANDLE: 2, FILM: 1 }, text: 'NIGHT ONLY. Next run starts with +20 Sanity.', fx: { sanity: 20 } },
-    { id: 'mark', name: 'BLACK CANDLE', cost: { CANDLE: 3, FILM: 1 }, text: 'Burn it: +1 Mark right now.', now: () => { addMarks(1); } }
+    { id: 'kit', name: 'STARTER KIT', cost: { WIRE: 2 }, text: 'Next run starts with +$200.', fx: { cash: 200 } },
+    { id: 'moon', name: 'MOON TONIC', night: 1, cost: { CANDLE: 2, TOOTH: 1 }, text: 'NIGHT ONLY. Next run starts with +20 Sanity.', fx: { sanity: 20 } },
+    { id: 'mark', name: 'BLACK CANDLE', cost: { CANDLE: 3, WIRE: 1 }, text: 'Burn it: +1 Mark right now.', now: () => { addMarks(1); } }
 ];
-const HS_SCRAP_NAME = { TOOTH: 'LOOSE TOOTH', WIRE: 'COPPER WIRE', CANDLE: 'CANDLE STUB', FILM: 'FILM REEL' };
+const HS_SCRAP_NAME = { TOOTH: 'LOOSE TOOTH', WIRE: 'COPPER WIRE', CANDLE: 'CANDLE STUB' };
 const HS_PIANO = [262, 294, 330, 349, 392, 440, 494];
 function hsFxText() {
     const f = hsData().fx, a = [];
@@ -815,7 +814,7 @@ function hsAct(o) {
             globalMoney -= 50; updateMoneyDisplay(true); hsCash(); SFX.chip();
             const r = Math.random();
             if (r < 0.4) hsSay('CLAW MACHINE', ['It drops. It closes on nothing. It rises with a small, sad whine.'], '#fbbf24');
-            else if (r < 0.7) { const k = Object.keys(HS_SCRAP_NAME)[Math.floor(Math.random() * 4)]; hsGain(k); hsSay('CLAW MACHINE', ['Inside the plush: ' + HS_SCRAP_NAME[k].toLowerCase() + '.', '+1 ' + HS_SCRAP_NAME[k]], '#fbbf24'); }
+            else if (r < 0.7) { const scraps = Object.keys(HS_SCRAP_NAME), k = scraps[Math.floor(Math.random() * scraps.length)]; hsGain(k); hsSay('CLAW MACHINE', ['Inside the plush: ' + HS_SCRAP_NAME[k].toLowerCase() + '.', '+1 ' + HS_SCRAP_NAME[k]], '#fbbf24'); }
             else if (r < 0.92) { globalMoney += 90; hsCash(); hsSay('CLAW MACHINE', ['A bear with a pocket. In the pocket, coins.', '+$90'], '#fbbf24'); }
             else { addMarks(1); SFX.win(); hsSay('CLAW MACHINE', ['The claw holds. It holds all the way to the chute.', 'A token, warm. +1 MARK'], '#fbbf24'); }
             updateMoneyDisplay(true); saveGame(); return; }
@@ -869,7 +868,7 @@ function hsAct(o) {
                 ['"Say hello to yourself. He is right behind you."', 'Do not turn around. Count to ten.'],
                 ['A child\'s voice, counting hands. "One. Two. Twenty-one. You lose, ' + nm + '."', 'Then the dial tone, as if nothing happened.']];
             hsSay('THE TELEPHONE', L[r], '#ef4444', () => {
-                SFX.glitch(); hsGain('FILM'); hsToast('-4 SANITY.  +1 FILM REEL');
+                SFX.glitch(); hsToast('-4 SANITY');
                 if (r === 3) for (let i = 0; i < 6; i++) HS.win[i] = 6;
                 if (r === 4) { HS.black = 1.1; HS.ghost = { x: HS.x, y: HS.y + 14 }; HS.ghostT = 4; }
             }); return; }
@@ -923,7 +922,9 @@ function hsInputDir() {
 }
 function hsTick(ts) {
     if (!HS.on) return;
-    const dt = Math.min(0.05, (ts - HS.last) / 1000 || 0.016); HS.last = ts; HS.t += dt;
+    const elapsed = (ts - HS.last) / 1000;
+    const dt = Math.max(0, Math.min(0.05, Number.isFinite(elapsed) && elapsed > 0 ? elapsed : 0.016));
+    HS.last = ts; HS.t += dt;
     if (HS.cool > 0) HS.cool -= dt;
     if (HS.msgT > 0) { HS.msgT -= dt; if (HS.msgT <= 0) { const e = document.getElementById('house-toast'); if (e) e.classList.remove('show'); } }
     if (HS.flash > 0) HS.flash = Math.max(0, HS.flash - dt * 1.5);

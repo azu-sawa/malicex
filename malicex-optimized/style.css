@@ -36,10 +36,13 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.10) 50%), linear-gradient(90deg, rgba(239, 68, 68, 0.025), rgba(56, 189, 248, 0.01), rgba(56, 120, 255, 0.025));
-            background-size: 100% 3px, 4px 100%;
+            background:
+                repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px),
+                linear-gradient(90deg, rgba(255,65,65,.018), rgba(90,255,170,.012), rgba(65,110,255,.018));
+            background-size: 100% 3px, 3px 100%;
             pointer-events: none;
-            z-index: 50;
+            z-index: 1400;
+            opacity: calc(var(--scanline-opacity, 1) * .42);
         }
         .vignette {
             position: fixed;
@@ -1817,15 +1820,7 @@ html.shellletters .shell.blank::after { content: 'B'; color: #0b1220; font-size:
 .lobby-head .lobby-chip { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: .9rem; white-space: nowrap; justify-content: center; }
 
 /* ===================== CRT screen (Mu-delta) ===================== */
-/* strong horizontal scanlines + a faint phosphor glow between them */
-.crt-overlay {
-    background:
-        repeating-linear-gradient(0deg, rgba(0,0,0,.30) 0, rgba(0,0,0,.30) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 3px),
-        linear-gradient(90deg, rgba(255,0,0,.035), rgba(0,255,120,.02), rgba(0,80,255,.035)) !important;
-    background-size: 100% 3px, 3px 100% !important;
-    opacity: 1 !important;
-    z-index: 1400;
-}
+/* fine scanlines are kept subtle; the theme setting controls their strength */
 /* RGB phosphor triads */
 .crt-mask {
     position: fixed; inset: 0; pointer-events: none; z-index: 1401; opacity: .35;
@@ -1851,7 +1846,7 @@ body { text-shadow: 0 0 3px rgba(125,211,252,.35), 0 0 .5px rgba(255,60,60,.45),
 @keyframes crtHum { 0%, 94% { opacity: 1; } 95% { opacity: .82; } 96% { opacity: 1; } 98% { opacity: .9; } 100% { opacity: 1; } }
 .crt-glass { animation: crtHum 6s steps(1) infinite; }
 .no-crtfx .crt-mask, .no-crtfx .crt-roll, .no-crtfx .crt-glass { display: none !important; }
-.no-crtfx .crt-overlay { opacity: .5 !important; mix-blend-mode: normal; }
+html.no-crtfx .crt-overlay { display: none !important; }
 .no-crtfx body { text-shadow: none; }
 .lowfx .crt-mask, .lowfx .crt-roll { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .crt-roll { animation: none; display: none; } }
