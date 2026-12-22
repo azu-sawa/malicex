@@ -71,7 +71,7 @@ Self-test: open `index.html?test` and check the console (38 checks).
 - Music per room, and casino music for the side games. Themes now change the real background. Shop descriptions are larger.
 - Device pass: checked 12 screen sizes (320x568 up to 1920x1080, portrait and landscape phones, iPad both ways). No horizontal overflow on the lobby, market, side games, 1v1, house, fight or pause. Narrow screens get compact header, sticky tabs, wrapped game buttons, and a pop-up that fits.
 - Themes rebuilt: no more single-colour wash. Each theme (Forest, Blood, Void, Dust) keeps full-colour sprites and neutral readable text; only background, surfaces and accents change, like the cyan default. Theme choice applies before first paint for all four.
-- House rooms compacted (about 18-28 tiles wide), closer view on phones. New House horror: a telephone that rings at low Sanity (answering costs Sanity, pays a film reel), a doll that creeps closer every time you re-enter the Hall, your name scrawled on the cellar wall, whispers and a heartbeat that is not yours.
+- House rooms compacted (about 18-28 tiles wide), closer view on phones. New House horror: a telephone that rings at low Sanity (answering costs Sanity), a doll that creeps closer every time you re-enter the Hall, your name scrawled on the cellar wall, whispers and a heartbeat that is not yours.
 - Interface: readable text on bright buttons in every theme, one-line version label, the floating sound button hides in the lobby and house on small screens.
 
 ## Md7 - THE TENANTS
@@ -88,9 +88,8 @@ Self-test: open `index.html?test` and check the console (38 checks).
 - **Fix:** tapping a mode twice during the screen wipe no longer charges twice or starts twice.
 - Autoplay bot: 8 modes played to a result with zero errors.
 
-## Md8 - THE LONG NIGHT
+## Md8 - House and save updates
 - **Md8.1 cut:** the Weekly seed and THE WARD were removed to keep the game focused (Tenants stay). Saves migrate to schema 3: the Nurse's Key is refunded in Marks and leftover Ward/weekly data is dropped.
-- **House puzzles**: a safe, a music box, a four-portrait riddle, a three-pin lock.
 - **House puzzles**: the safe, music box, portrait frames and old chest unlock rewards and lore pages.
 - **Shop + Marks shop**: run supplies, lore finder, lockpicks, stethoscope, radio tracks, and the cellar key.
 - **Save system v2**: checksummed envelope, schema migrations, two rotating backups plus a backup at every run start, a damaged save is kept (never deleted) and the game falls back to a backup, other-tab guard, flush on tab hide, quota handling, gear returned after a cut-off run, export as short compressed code or .json file with settings included, backup list with restore, import preview.
