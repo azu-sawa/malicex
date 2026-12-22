@@ -13,6 +13,7 @@
 // =====================================================================
 const SAVE = {
     SCHEMA: 3, FMT: 2, VER: '1.0rc1',
+    MAX_IMPORT_BYTES: 4e6,
     KEY: VERSION, BAK: [VERSION + '_bak1', VERSION + '_bak2'], BAD: VERSION + '_bad',
     rev: 0, lastSum: '', lastWrite: 0, lastBak: 0, source: 'new',
     failed: false, behind: false, frozen: false, persisted: null,
@@ -257,10 +258,32 @@ SAVE.pack = async function(text) {
 };
 SAVE.unpack = async function(code) {
     const t = code.trim();
-    if (t.startsWith('MLZ2:')) { const b = SAVE.unb64(t.slice(5)); return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).text(); }
+    if (t.length > SAVE.MAX_IMPORT_BYTES) throw new Error('save too large');
+    if (t.startsWith('MLZ2:')) {
+        const reader = new Blob([SAVE.unb64(t.slice(5))]).stream()
+            .pipeThrough(new DecompressionStream('deflate')).getReader();
+        const chunks = []; let size = 0;
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            size += value.byteLength;
+            if (size > SAVE.MAX_IMPORT_BYTES) {
+                await reader.cancel();
+                throw new Error('save too large');
+            }
+            chunks.push(value);
+        }
+        const bytes = new Uint8Array(size); let offset = 0;
+        chunks.forEach(chunk => { bytes.set(chunk, offset); offset += chunk.byteLength; });
+        return new TextDecoder().decode(bytes);
+    }
     if (t.startsWith('MLX2:')) return new TextDecoder().decode(SAVE.unb64(t.slice(5)));
-    if (t.startsWith('MLX1:')) return decodeURIComponent(escape(atob(t.slice(5))));            // the old code
-    if (t.startsWith('{')) return t;                                                          // a .json file
+    if (t.startsWith('MLX1:')) {
+        const old = decodeURIComponent(escape(atob(t.slice(5))));
+        if (old.length > SAVE.MAX_IMPORT_BYTES) throw new Error('save too large');
+        return old;
+    }                                                               // the old code
+    if (t.startsWith('{')) return t;                                 // a .json file
     throw new Error('prefix');
 };
 async function exportSave() {
@@ -284,7 +307,8 @@ function exportFile() {
 // ---------- import ----------
 SAVE.read = async function(text) {      // text or code -> {ok, env, side, why}
     let json;
-    try { json = await SAVE.unpack(text); } catch (e) { return { ok: false, why: 'That is not a Malicex save.' }; }
+    try { json = await SAVE.unpack(text); }
+    catch (e) { return { ok: false, why: e && e.message === 'save too large' ? 'That save is too large to import.' : 'That is not a Malicex save.' }; }
     let o; try { o = JSON.parse(json); } catch (e) { return { ok: false, why: 'The save is damaged.' }; }
     let env, side = {};
     if (o && o.app === 'malicex' && o.env) { env = o.env; side = SAVE.obj(o.side, {}); }

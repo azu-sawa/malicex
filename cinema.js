@@ -423,7 +423,7 @@ function renderCinemaBox() {
     const L = cineList(), n = L.filter(c => seen[c[0]]).length;
     box.innerHTML = `<div class="contracts-title">CINEMA ${n}/${L.length}</div>` +
         `<div class="cine-grid">` + L.map(c => seen[c[0]]
-            ? `<button class="cine-item" onclick="replayCine('${c[0]}')"><b>${c[1]}</b><span>${c[2]}</span></button>`
+            ? `<button class="cine-item" onclick="replayCine('${c[0]}')"><b>${px('film')} ${c[1]}</b><span>${c[2]}</span></button>`
             : `<div class="cine-item locked"><b>? ? ?</b><span>Not seen yet</span></div>`).join('') + `</div>`;
 }
 

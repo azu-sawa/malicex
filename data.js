@@ -165,13 +165,13 @@ const MARKS_CATALOG = [
     { id: 'carePkg', cost: 2, repeat: true, color: 'text-green-400', icon: px('crate'), n: "CARE PACKAGE", d: "2 random items for your next run" },
     { id: 'deadDrop', cost: 3, repeat: true, color: 'text-yellow-400', icon: px('clover'), n: "DEAD DROP", d: "Trade Marks for $1,000 cash" },
     { id: 'sealedCard', cost: 6, repeat: true, color: 'text-fuchsia-400', icon: px('card'), n: "SEALED CARD", d: "A random Arcana you do not own yet" },
-    { id: 'nightTuner', cost: 4, color: 'text-cyan-400', icon: px('speaker'), n: "NIGHT TUNER", d: "Radio: unlocks 3 more background tracks" },
+    { id: 'nightTuner', cost: 4, color: 'text-cyan-400', icon: px('radio'), n: "NIGHT TUNER", d: "Radio: unlocks 3 more background tracks" },
     { id: 'brassKey', cost: 6, color: 'text-amber-400', icon: px('key'), n: "BRASS KEY", d: "Opens the cellar door in THE HOUSE" },
     { id: 'blackCard', cost: 9, color: 'text-pink-400', icon: px('skull'), n: "BLACK CARD", d: "The market restocks: cash prices drop 15% (Permanent)" },
     // ---- Md8
     { id: 'secondNight', cost: 3, repeat: true, color: 'text-indigo-300', icon: px('moon'), n: "SECOND NIGHT", d: "One more Long Night today. Ring the bell again",
         buy: () => { lnData().pass++; return 'The bell is warm again. It will take another night.'; } },
-    { id: 'hunterMap', cost: 5, color: 'text-red-300', icon: px('eye'), n: "HUNTER'S MAP", d: "Long Night: the HUD shows which room each hunter is in (Permanent)",
+    { id: 'hunterMap', cost: 5, color: 'text-red-300', icon: px('map'), n: "HUNTER'S MAP", d: "Long Night: the HUD shows which room each hunter is in (Permanent)",
         on: () => lnData().up.map, buy: () => { lnData().up.map = 1; return 'A floor plan with four small marks that move.'; } },
     { id: 'lastCandle', cost: 4, color: 'text-amber-300', icon: px('candle'), n: "LAST CANDLE", d: "Long Night: start with 2 extra candles (Permanent)",
         on: () => lnData().up.candle2, buy: () => { lnData().up.candle2 = 1; return 'Two more. They will not be the last. They will feel like it.'; } },
@@ -179,7 +179,7 @@ const MARKS_CATALOG = [
         on: () => lnData().up.deed, buy: () => { lnData().up.deed = 1; return 'It is signed. They are all very polite about it.'; } },
     { id: 'lastRites', cost: 6, repeat: true, color: 'text-rose-300', icon: px('cross'), n: "LAST RITES", d: "Long Night: one lost duel is forgiven. Stacks",
         buy: () => { lnData().rites++; return 'You will rise once. Only once.'; } },
-    { id: 'lostPage', cost: 4, repeat: true, color: 'text-violet-300', icon: px('card'), n: "LOST PAGE", d: "A lore page you have not found, and its film",
+    { id: 'lostPage', cost: 4, repeat: true, color: 'text-violet-300', icon: px('book'), n: "LOST PAGE", d: "A lore page you have not found, and its film",
         buy: () => { const m = fragMissing(); if (!m.length) return false; const id = m[Math.floor(Math.random() * m.length)]; fragGive(id); return 'A loose page. It was in your pocket already.'; } }
 ];
 
@@ -221,7 +221,7 @@ const TAROT_EFFECTS = [
     { name: "THE DEVIL", desc: "Temptation. Gain 2 live shells to the chamber, lose 15 sanity.",
     effect: () => { state.liveCount += 2;
         state.chamber.push(true, true);
-        state.chamber = state.chamber.sort(() => rnd() - 0.5);
+        shuffle(state.chamber);
         renderAmmo();
         updateSanity(-15); } },
     { name: "JUDGEMENT", desc: "Absolution. Balances the scales of health.", effect: () => { const mid =

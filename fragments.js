@@ -194,6 +194,7 @@ Object.keys(FRAG_TITLES).forEach(id => CINE_LIST.push([id, FRAG_TITLES[id], 'Fra
 
 // ---------- playing them ----------
 const FRAG = { cool: 0, timer: 0 };
+const FRAG_IDS_SORTED = Object.keys(FRAG_FILMS).map(Number).sort((a, b) => a - b);
 function fragHasFilm(id) { return !!FRAG_FILMS[id]; }
 function fragRestore() { try { return (activeGame === 'HOUSE' && HOUSE_MAPS[HS.map]) ? (HOUSE_MAPS[HS.map].song || 'menu') : 'menu'; } catch (e) { return 'menu'; } }
 function playFragFilm(loreId, done) {
@@ -210,7 +211,7 @@ function playFragFilm(loreId, done) {
 }
 function fragPending() {
     const seen = meta.cineSeen || {};
-    return Object.keys(FRAG_FILMS).map(Number).sort((a, b) => a - b).find(l => unlockedLore.includes(l) && !seen[FRAG_FILMS[l]]);
+    return FRAG_IDS_SORTED.find(l => unlockedLore.includes(l) && !seen[FRAG_FILMS[l]]);
 }
 // fragments you already had before the films existed are not forced on you; they wait in the Grimoire
 function fragBaseline() {
@@ -224,7 +225,7 @@ function fragWatch() {
     if (typeof meta === 'undefined' || !meta) return;
     fragBaseline();
     const seen = meta.cineSeen || {}, wait = meta.fragWaiting || {};
-    const l = Object.keys(FRAG_FILMS).map(Number).sort((a, b) => a - b).find(x => unlockedLore.includes(x) && !seen[FRAG_FILMS[x]] && !wait[FRAG_FILMS[x]]);
+    const l = FRAG_IDS_SORTED.find(x => unlockedLore.includes(x) && !seen[FRAG_FILMS[x]] && !wait[FRAG_FILMS[x]]);
     if (!l) return;
     const free = (activeGame === 'MENU' && !document.getElementById('main-menu').classList.contains('hidden') && !document.querySelector('#name-screen:not(.hidden)') && !document.querySelector('#shop-menu:not(.hidden)'))
         || (activeGame === 'HOUSE' && !HS.dlg && !HS.menu && !(typeof LN !== 'undefined' && LN.on));

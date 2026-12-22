@@ -74,9 +74,9 @@ function renderLobby() {
     const ach = q('menu-btn-ach');
     if (ach) ach.innerHTML = `<span class="mode-name">TROPHIES</span><span class="mode-sub">${unlockedAchievements.length} of ${Object.keys(ACHIEVEMENTS).length} found. Locked ones show hints.</span>`;
     const led = q('menu-btn-ledger');
-    if (led) led.innerHTML = `<span class="mode-name">GRIMOIRE</span><span class="mode-sub">Stats, item codex, sanity guide, ${unlockedLore.length}/${LORE_ENTRIES.length} lore pages.</span>`;
+    if (led) led.innerHTML = `<span class="mode-name">${px('book')} GRIMOIRE</span><span class="mode-sub">Stats, item codex, sanity guide, ${unlockedLore.length}/${LORE_ENTRIES.length} lore pages.</span>`;
     const shop = q('menu-btn-shop');
-    if (shop) shop.innerHTML = `<span class="mode-name">BLACK MARKET</span><span class="mode-sub">Permanent upgrades and starting gear.</span>`;
+    if (shop) shop.innerHTML = `<span class="mode-name">${px('moneybag')} BLACK MARKET</span><span class="mode-sub">Permanent upgrades and starting gear.</span>`;
     // chips
     const st = meta.winStreak || 0;
     if (q('streak-n')) q('streak-n').textContent = st;

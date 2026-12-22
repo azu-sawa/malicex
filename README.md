@@ -4,9 +4,8 @@ A CRT psychological-horror card game: poker decides who holds the advantage, a s
 Plain HTML/CSS/JS, no build step, no external requests (fonts, art and sound are all bundled or generated).
 
 ## Play
-- **Single file:** open `malicex-Mu-delta.html` anywhere (works from `file://`, phones and iPad included).
+- **Locally:** open `index.html` in a modern browser. The offline service worker is enabled when hosted over HTTP or HTTPS.
 - **GitHub Pages:** upload the flat build (everything in the repo root, `index.html` included), then Settings > Pages > `main` / root.
-- **Locally:** open `index.html`.
 
 ## Mu-delta II (modules)
 - **Hallucinations** (Sanity 25 or lower): Zalgo item text, +-2px card jitter, phantom items in empty slots (15% per turn; click = hollow sound, -2 Sanity for 20 s), 5% false "Opponent aims at YOU..." flicker. All of it clears above 25.
@@ -41,8 +40,8 @@ Plain HTML/CSS/JS, no build step, no external requests (fonts, art and sound are
 - Psychological layer: the house learns your name, the clock and your history; low Sanity corrupts the lobby and trails a ghost pointer
 - Saves to localStorage with a memory fallback; export / import save codes in SYSTEM
 
-## Layout (split build)
-`index.html`, `css/` (style.css, tailwind.css prebuilt), `fonts/`, `js/*.js` (classic scripts, load order set in index.html).
+## Layout
+The flat build keeps `index.html`, JavaScript modules, stylesheets and fonts in the repository root. Classic scripts load in the order listed in `index.html`.
 If you edit classes in the HTML or JS, rebuild Tailwind: `npx tailwindcss -c tailwind.config.js -i src/tailwind.css -o css/tailwind.css --minify`.
 
 Self-test: open `index.html?test` and check the console (38 checks).
